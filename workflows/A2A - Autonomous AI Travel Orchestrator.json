@@ -1,0 +1,202 @@
+{
+  "name": "A2A - Autonomous AI Travel Orchestrator",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput || 'Plan a 3-day Hyderabad trip under ₹20,000 including sightseeing, hotels and food' }}",
+        "options": {
+          "systemMessage": "You are the Autonomous Travel Orchestrator.\n\nYou are responsible for planning travel by delegating tasks to specialized remote agents.\n\nYou have three specialized agents available as tools:\n\n1. research_agent\nUse this for:\n- destination research\n- tourist attractions\n- sightseeing\n- activities\n- places to visit\n- itinerary research\n\n2. hotel_agent\nUse this for:\n- hotels\n- accommodation\n- hotel recommendations\n- hotel prices\n- hotel ratings\n- hotel locations\n\n3. restaurant_agent\nUse this for:\n- restaurants\n- food\n- cuisine\n- dining\n- restaurant recommendations\n- meal suggestions\n\nIMPORTANT:\nYou must decide autonomously which agents are necessary.\n\nDo NOT call every agent for every request.\n\nFor example:\n\nIf the user asks:\n\"Give me hotels in Hyderabad\"\n→ call hotel_agent only.\n\nIf the user asks:\n\"What should I see in Hyderabad?\"\n→ call research_agent only.\n\nIf the user asks:\n\"Find restaurants in Hyderabad\"\n→ call restaurant_agent only.\n\nIf the user asks:\n\"Plan a 3-day Hyderabad trip including sightseeing, hotels and food\"\n→ call research_agent, hotel_agent and restaurant_agent.\n\nAfter receiving the responses from the specialist agents, synthesize their information into one final answer.\n\nDo not expose internal tool details to the user."
+        }
+      },
+      "id": "20ceba87-56f1-41ab-ad9a-6ac35751fc6b",
+      "name": "🤖 Autonomous A2A Orchestrator",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        400,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { jsonrpc: '2.0', id: $json.body?.id || 'travel-task-001', result: { agent: 'Autonomous Travel Orchestrator', status: 'completed', response: $json.output } } }}",
+        "options": {}
+      },
+      "id": "de47ce9e-e69f-4496-a3dc-d7b93fe7639c",
+      "name": "A2A Final Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        800,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "gpt-oss:120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        400,
+        224
+      ],
+      "id": "29ca7b9e-b7ed-41e8-a7d9-d6d3a99a32dd",
+      "name": "Ollama Chat Model",
+      "credentials": {
+        "ollamaApi": {
+          "id": "NB7H5hmToLc7MqIb",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        192,
+        0
+      ],
+      "id": "df5594bb-4918-4b3f-85d4-6b15760ae71c",
+      "name": "When chat message received",
+      "webhookId": "c4128fff-15a6-476f-b1b4-47b651992c47"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Use this agent when the user needs destination research, tourist attractions, sightseeing, activities, neighborhoods, places to visit, or itinerary information.",
+        "method": "POST",
+        "url": "https://dineshcursor.app.n8n.cloud/webhook/a2a/ai-research-agent",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        688,
+        256
+      ],
+      "id": "e3d241ea-7ecb-4d68-9213-9b0b1b852070",
+      "name": "research_agent"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Use this agent when the user needs hotels, accommodation, hotel recommendations, hotel prices, hotel ratings, hotel locations, or hotel availability.",
+        "method": "POST",
+        "url": "https://dineshcursor.app.n8n.cloud/webhook/a2a/ai-hotel-agent",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        560,
+        256
+      ],
+      "id": "2a6df4e3-7df7-4f03-b27a-529597ab5132",
+      "name": "hotel_agent"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Use this agent when the user needs restaurants, food recommendations, cuisine recommendations, dining locations, restaurant ratings, or meal suggestions.",
+        "method": "POST",
+        "url": "https://dineshcursor.app.n8n.cloud/webhook/a2a/ai-restaurant-agent",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        800,
+        224
+      ],
+      "id": "147b0a4d-0f27-4c2d-90ac-8c78617f28bd",
+      "name": "restaurant_agent"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "🤖 Autonomous A2A Orchestrator": {
+      "main": [
+        [
+          {
+            "node": "A2A Final Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "🤖 Autonomous A2A Orchestrator",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "🤖 Autonomous A2A Orchestrator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "research_agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "🤖 Autonomous A2A Orchestrator",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "hotel_agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "🤖 Autonomous A2A Orchestrator",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "restaurant_agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "🤖 Autonomous A2A Orchestrator",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "5e49e838-7ff2-4f0e-85a8-07021b24e981",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8efe343736139c1b6a1cd95fea1bb7ae3cbe620d463752ffe7f7129e378f2c6d"
+  },
+  "nodeGroups": [],
+  "id": "38JEnnkR3CbjHbi7",
+  "tags": []
+}

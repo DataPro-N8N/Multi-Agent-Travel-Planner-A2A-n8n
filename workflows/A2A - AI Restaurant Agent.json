@@ -1,0 +1,124 @@
+{
+  "name": "A2A - AI Restaurant Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "a2a/ai-restaurant-agent",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "6f5b0132-7cc9-403d-aad9-b36f8d174cc8",
+      "name": "A2A Restaurant Endpoint",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "a2a-ai-restaurant-agent"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body?.message || $json.body?.prompt || 'Find good restaurants in Hyderabad for traditional food' }}",
+        "options": {
+          "systemMessage": "You are the Restaurant Agent in a multi-agent travel planning system. Your responsibility is restaurant recommendations. Analyze destination, cuisine preferences, meal type, budget, location and ratings. Recommend suitable restaurants and explain why they fit. Do not handle hotels or sightseeing unless explicitly requested. Return concise structured information for the orchestrator."
+        }
+      },
+      "id": "698a3447-e031-4cdc-adfa-0c4cda8669c9",
+      "name": "Restaurant AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        288,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { jsonrpc: '2.0', id: $json.body?.id || 'restaurant-task-001', result: { agent: 'Restaurant Agent', status: 'completed', message: $json.output } } }}",
+        "options": {}
+      },
+      "id": "8eae9f3f-74c2-45aa-ae86-4e20eaff981f",
+      "name": "A2A Restaurant Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        560,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "gpt-oss:120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        160,
+        208
+      ],
+      "id": "727a2b5d-4fd0-4f50-a555-67ebe71af4aa",
+      "name": "Ollama Chat Model",
+      "credentials": {
+        "ollamaApi": {
+          "id": "NB7H5hmToLc7MqIb",
+          "name": "Ollama account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "A2A Restaurant Endpoint": {
+      "main": [
+        [
+          {
+            "node": "Restaurant AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Restaurant AI Agent": {
+      "main": [
+        [
+          {
+            "node": "A2A Restaurant Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Restaurant AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "723c74ab-277a-433e-aa0f-a518d01f136d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8efe343736139c1b6a1cd95fea1bb7ae3cbe620d463752ffe7f7129e378f2c6d"
+  },
+  "nodeGroups": [],
+  "id": "oFWers1EVfQnOFRx",
+  "tags": []
+}

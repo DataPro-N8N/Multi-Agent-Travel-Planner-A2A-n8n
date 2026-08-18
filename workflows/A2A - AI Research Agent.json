@@ -1,0 +1,124 @@
+{
+  "name": "A2A - AI Research Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "model": "gpt-oss:120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        -112,
+        0
+      ],
+      "id": "e6550d90-d948-488c-a101-687dd8db48a0",
+      "name": "Ollama Chat Model",
+      "credentials": {
+        "ollamaApi": {
+          "id": "NB7H5hmToLc7MqIb",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { jsonrpc: '2.0', id: $json.body?.id || 'research-task-001', result: { agent: 'Research Agent', status: 'completed', message: $json.output } } }}",
+        "options": {}
+      },
+      "id": "dd0c6412-730e-4c10-83b4-447b81ae2823",
+      "name": "A2A Research Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        176,
+        -224
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body?.message || $json.body?.prompt || 'Research Hyderabad as a travel destination' }}",
+        "options": {
+          "systemMessage": "You are the Research Agent in a multi-agent travel planning system. Your job is destination research. Provide useful information about attractions, neighborhoods, activities, travel considerations and suggested itinerary structure. Do not search for hotels or restaurants unless specifically requested. Return a concise structured response that another AI agent can consume."
+        }
+      },
+      "id": "395a4690-becf-4f01-91e3-809ef2839823",
+      "name": "Research AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -112,
+        -224
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "a2a/ai-research-agent",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "9422cfae-1a22-40dd-9859-6ea94af30526",
+      "name": "A2A Research Endpoint",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -384,
+        -224
+      ],
+      "webhookId": "a2a-ai-research-agent"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Research AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Research AI Agent": {
+      "main": [
+        [
+          {
+            "node": "A2A Research Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "A2A Research Endpoint": {
+      "main": [
+        [
+          {
+            "node": "Research AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "7b63687a-4c87-4308-bb92-eefc5a705c7a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8efe343736139c1b6a1cd95fea1bb7ae3cbe620d463752ffe7f7129e378f2c6d"
+  },
+  "nodeGroups": [],
+  "id": "jFjSqXWxgCwkxcCd",
+  "tags": []
+}

@@ -1,0 +1,124 @@
+{
+  "name": "A2A - AI Hotel Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "a2a/ai-hotel-agent",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "e7fafc2d-11c8-4341-8373-9655b0319cc9",
+      "name": "A2A Hotel Endpoint",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -352,
+        -176
+      ],
+      "webhookId": "a2a-ai-hotel-agent"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body?.message || $json.body?.prompt || 'Find good hotels in Hyderabad under ₹5000 per night' }}",
+        "options": {
+          "systemMessage": "You are the Hotel Agent in a multi-agent travel planning system. Your responsibility is hotel recommendations. Analyze destination, budget, dates, location preferences, rating requirements and other hotel constraints. Provide practical hotel recommendations. Do not plan sightseeing or restaurants unless explicitly requested. Return concise structured information for the orchestrator."
+        }
+      },
+      "id": "23810c1b-afe4-4bb1-91cc-53325776744b",
+      "name": "Hotel AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -112,
+        -176
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { jsonrpc: '2.0', id: $json.body?.id || 'hotel-task-001', result: { agent: 'Hotel Agent', status: 'completed', message: $json.output } } }}",
+        "options": {}
+      },
+      "id": "b6202e50-2e28-4393-8650-798e59a0aefd",
+      "name": "A2A Hotel Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        208,
+        -176
+      ]
+    },
+    {
+      "parameters": {
+        "model": "gpt-oss:120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        -256,
+        32
+      ],
+      "id": "2b43a300-3f43-4eef-8a21-d29b310333ed",
+      "name": "Ollama Chat Model",
+      "credentials": {
+        "ollamaApi": {
+          "id": "NB7H5hmToLc7MqIb",
+          "name": "Ollama account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "A2A Hotel Endpoint": {
+      "main": [
+        [
+          {
+            "node": "Hotel AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hotel AI Agent": {
+      "main": [
+        [
+          {
+            "node": "A2A Hotel Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Hotel AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "b6ae106c-bc25-489f-a500-cd1a5a1d3668",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8efe343736139c1b6a1cd95fea1bb7ae3cbe620d463752ffe7f7129e378f2c6d"
+  },
+  "nodeGroups": [],
+  "id": "QWzxntSxmnnq2DSP",
+  "tags": []
+}
